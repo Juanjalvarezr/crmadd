@@ -623,45 +623,6 @@ export const proyectosService = {
 };
 
 // Subagentes (Equipo Técnico)
-/*
-export const subagentesService = {
-  async getAll() {
-    const { data, error } = await supabase
-      .from('subagentes')
-      .select('*')
-      .order('nombre', { ascending: true });
-    if (error) throw error;
-    return data || []; // Corregido: estaba como string en algunos lugares
-  },
-  async create(subagente: Omit<Tables['subagentes'], 'id' | 'created_at'>) {
-    const { data, error } = await supabase
-      .from('subagentes')
-      .insert([subagente])
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  },
-  async update(id: number, updates: Partial<Tables['subagentes']>) {
-    const { data, error } = await supabase
-      .from('subagentes')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  },
-  async delete(id: number) {
-    const { error } = await supabase
-      .from('subagentes')
-      .delete()
-      .eq('id', id);
-    if (error) throw error;
-    return true;
-  }
-};
-*/
 export const subagentesService = {
   async getAll() {
     const { data, error } = await supabase
