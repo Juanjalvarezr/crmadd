@@ -27,3 +27,5 @@ sql/
 n8n_db_*.sqlite*
 backup.json
 *.bak2
+
+wf_ia_backup.json
