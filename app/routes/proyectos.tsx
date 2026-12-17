@@ -31,6 +31,7 @@ import { globalSnack } from "../components/GlobalSnackbar";
 import { EmptyState } from "../components/EmptyState";
 import { SkeletonList } from "../components/SkeletonList";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { ErrorState } from "../components/ui";
 
 // Esquema de validación con Zod
 const proyectoSchema = z.object({
@@ -942,7 +943,7 @@ export default function Proyectos() {
         </Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <ErrorState title="No se pudieron cargar los proyectos" message={error} />}
 
       {loading && <SkeletonList rows={4} />}
 

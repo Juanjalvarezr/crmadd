@@ -11,6 +11,7 @@ import { useCRMStore } from "../store/useCRMStore";
 import { globalSnack } from "../components/GlobalSnackbar";
 import { EmptyState } from "../components/EmptyState";
 import { facturasService, pagosService, clientesService, oportunidadesService, tareasService } from "../services/supabase";
+import { SkeletonList } from "../components/ui";
 
 const locales = { es };
 
@@ -257,7 +258,7 @@ export default function Calendario() {
   };
 
   const renderCalendar = () => {
-    if (loading) return <CircularProgress />;
+    if (loading) return <SkeletonList rows={6} />;
     const today = new Date();
     const year = date.getFullYear();
     const month = date.getMonth();

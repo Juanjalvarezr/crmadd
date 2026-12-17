@@ -10,6 +10,7 @@ import { storageHelper } from "../services/supabase";
 import { useCRMStore } from "../store/useCRMStore";
 import { globalSnack } from "../components/GlobalSnackbar";
 import { EmptyState } from "../components/EmptyState";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [{ title: "Contratos | CRM Agencia" }];
@@ -143,7 +144,7 @@ export default function Contratos() {
         <Chip label={`${contratos.length} contratos`} size="small" />
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: { xs: 1, sm: 1.5 } }}>{error}</Alert>}
+      {error && <ErrorState title="No se pudieron cargar los contratos" message={error} />}
 
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", p: { xs: 2, sm: 3 } }}><CircularProgress /></Box>

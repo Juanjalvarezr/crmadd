@@ -8,6 +8,7 @@ import { crmEventsService } from "../services/supabase";
 import { CompactStatCard } from "../components/CompactStatCard";
 import { EmptyState } from "../components/EmptyState";
 import { ListToolbar } from "../components/ListToolbar";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [{ title: "Documentos | CRM Agencia" }];
@@ -158,7 +159,7 @@ export default function Documentos() {
       </Box>
 
       {loading && <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}><CircularProgress size={24} /></Box>}
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <ErrorState title="No se pudieron cargar los documentos" message={error} />}
       {!loading && filteredDocumentos.length === 0 && (
         <Paper sx={{ p: { xs: 2, sm: 3 }, textAlign: "center", borderRadius: 2, border: "1px dashed", borderColor: "divider" }}>
           <Typography variant="body2" color="text.secondary">Sin documentos</Typography>

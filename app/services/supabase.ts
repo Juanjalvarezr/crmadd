@@ -429,6 +429,8 @@ export const mapDBToCliente = (c: any) => ({
   necesidades: c.necesidades,
   intereses: c.intereses,
   estado: c.estado,
+  etapa: c.etapa,
+  motivo_perdida: c.motivo_perdida,
   ultima_interaccion: c.ultima_interaccion,
   createdAt: c.created_at,
   favorito: !!c.favorito,
@@ -507,7 +509,7 @@ export const clientesService = {
   async getAll(): Promise<Cliente[]> {
     const { data, error } = await supabase
       .from('clientes')
-      .select('id, nombre, email, telefono, empresa, nicho, estado, ultima_interaccion, favorito' )
+      .select('id, nombre, email, telefono, empresa, nicho, estado, ultima_interaccion, favorito, etapa, motivo_perdida' )
       .order('nombre');
     if (error) {
       console.error("Error crítico cargando clientes:", error);
@@ -1247,16 +1249,16 @@ interface BriefItem {
   cliente_id?: number | null;
   titulo: string;
   estado: string;
-  created_at?: string;
-  updated_at?: string;
+  creado_en?: string;
+  actualizado_en?: string;
 }
 interface SopItem {
   id: number;
   titulo: string;
   descripcion?: string;
   categoria?: string;
-  created_at?: string;
-  updated_at?: string;
+  creado_en?: string;
+  actualizado_en?: string;
 }
 
 // --- Servicio de Briefs ---
@@ -1269,7 +1271,7 @@ export const briefsService = {
     if (error) throw error;
     return (data || []) as BriefItem[];
   },
-  async create(item: Omit<BriefItem, 'id' | 'created_at' | 'updated_at'>) {
+  async create(item: Omit<BriefItem, 'id' | 'creado_en' | 'actualizado_en'>) {
     const { data, error } = await supabase
       .from('briefs')
       .insert([{ ...item, actualizado_en: new Date().toISOString() }])
@@ -1300,7 +1302,7 @@ export const sopsService = {
     if (error) throw error;
     return (data || []) as SopItem[];
   },
-  async create(item: Omit<SopItem, 'id' | 'created_at' | 'updated_at'>) {
+  async create(item: Omit<SopItem, 'id' | 'creado_en' | 'actualizado_en'>) {
     const { data, error } = await supabase
       .from('sops')
       .insert([{ ...item, actualizado_en: new Date().toISOString() }])

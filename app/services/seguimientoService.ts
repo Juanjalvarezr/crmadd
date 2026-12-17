@@ -23,10 +23,25 @@ export const SEGUIMIENTOS = [
   },
 ];
 
+async function estaOptOut(telefono: string): Promise<boolean> {
+  const digits = String(telefono || '').replace(/\D/g, '');
+  if (!digits) return false;
+  const { data: ch } = await supabase.from('channels').select('id').eq('codigo', 'openwa').maybeSingle();
+  if (!ch?.id) return false;
+  const { data } = await supabase
+    .from('opt_out')
+    .select('id')
+    .eq('channel_id', ch.id as number)
+    .or(`contacto.eq.${digits},contacto.eq.${telefono}`)
+    .limit(1);
+  return !!(data && data.length > 0);
+}
+
 export async function programarSeguimientos(cliente: any, base?: Date) {
   if (!cliente?.id) return { ok: false as const, error: 'sin cliente' };
   const telefono = String(cliente.telefono || '').trim();
   if (!telefono) return { ok: false as const, error: 'sin telefono' };
+  if (await estaOptOut(telefono)) return { ok: false as const, error: 'cliente opt-out' };
 
   const desde = base || new Date();
 

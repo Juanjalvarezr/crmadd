@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { emailService, clientesService } from "../services/supabase";
+import { globalSnack } from "../components/GlobalSnackbar";
+import { ErrorState, SkeletonList } from "../components/ui";
 
 // Tipos para Email Marketing
 interface CampanaEmail {
@@ -245,8 +247,9 @@ export default function EmailMarketing() {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await emailService.deleteCampana(deleteTarget.id);
-      await loadCampanas();
+      await emailService.deleteCampana(String(deleteTarget.id));
+      const campanasData = await emailService.getCampanas();
+      setCampanas(campanasData as CampanaEmail[]);
       globalSnack.show("Campaña eliminada", "success");
     } catch (err: any) {
       globalSnack.show(err.message || "Error al eliminar", "error");
@@ -397,16 +400,10 @@ export default function EmailMarketing() {
         </Box>
       </Paper>
 
-      {loading && (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {loading && <SkeletonList rows={6} />}
 
       {!loading && error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
+        <ErrorState title="No se pudieron cargar los datos" message={error} />
       )}
 
       {!loading && !error && (

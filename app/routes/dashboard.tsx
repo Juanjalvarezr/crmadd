@@ -6,6 +6,8 @@ import {
   Box, Typography, Paper, Button, CircularProgress, ToggleButtonGroup, ToggleButton, Tooltip
 } from "@mui/material";
 import { FiDownload, FiInfo } from "react-icons/fi";
+import PanelHoy from "../components/PanelHoy";
+import IntroBloques from "../components/IntroBloques";
 
 const FacturacionChart = lazy(() =>
   import("../components/DashboardCharts").then((m) => ({ default: m.FacturacionChart }))
@@ -48,13 +50,8 @@ export default function Dashboard() {
   const [range, setRange] = useState<Range>("30d");
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    const t = setTimeout(() => setIntro(false), 1200);
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
+    useEffect(() => {
+      let cancelled = false;
     (async () => {
       await fetchDashboardData();
       if (!cancelled) setReady(true);
@@ -130,26 +127,8 @@ export default function Dashboard() {
   };
 
   if (intro) {
-    return (
-      <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0a0a0a", color: "#fff", gap: 3, overflow: "hidden", position: "relative" }}>
-        <Box sx={{ position: "absolute", inset: 0, opacity: 0.35, backgroundImage: "radial-gradient(circle at 20% 30%, #E91E63 0%, transparent 45%), radial-gradient(circle at 80% 70%, #9C27B0 0%, transparent 45%)" }} />
-        <Box sx={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg, transparent, #E91E63, #9C27B0, transparent)", animation: "slide 1.6s ease-in-out infinite" }} />
-        <Box sx={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg, transparent, #9C27B0, #E91E63, transparent)", animation: "slide 1.6s ease-in-out infinite reverse" }} />
-        <Box sx={{ position: "absolute", left: 24, top: "50%", transform: "translateY(-50%)", width: 1, height: 120, background: "linear-gradient(180deg, transparent, #E91E63, transparent)", animation: "fade 1.6s ease-in-out infinite" }} />
-        <Box sx={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)", width: 1, height: 120, background: "linear-gradient(180deg, transparent, #9C27B0, transparent)", animation: "fade 1.6s ease-in-out infinite reverse" }} />
-
-        <Box sx={{ width: 120, height: 120, borderRadius: 28, background: "linear-gradient(135deg,#E91E63,#9C27B0)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 44, fontWeight: 800, boxShadow: "0 20px 60px rgba(233,30,99,0.35)", animation: "float 2.2s ease-in-out infinite", zIndex: 1 }}>DD</Box>
-        <Typography variant="h3" sx={{ fontWeight: 800, letterSpacing: "-0.03em", zIndex: 1 }}>DESEO DIGITAL</Typography>
-        <Typography variant="body2" sx={{ color: "#bbb", letterSpacing: "0.3em", textTransform: "uppercase", zIndex: 1 }}>Agencia Inteligente</Typography>
-
-        <style>{`
-          @keyframes slide{0%{transform:translateX(-100%)}50%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
-          @keyframes fade{0%,100%{opacity:0.25}50%{opacity:1}}
-          @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-        `}</style>
-      </Box>
-    );
-  }
+      return <IntroBloques onDone={() => setIntro(false)} />;
+    }
 
   const ranges: { key: Range; label: string }[] = [
     { key: "7d", label: "7 días" },
@@ -178,6 +157,7 @@ export default function Dashboard() {
 
         {tab === "resumen" && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <PanelHoy tareas={tareas} facturas={facturas} />
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
               {kpiCard("Proyectos", totalProyectos, `${proyectosActivos} activos`, "#E91E63")}
               {kpiCard("Clientes", totalClientes, `${clientesActivos} activos`, "#2196F3")}

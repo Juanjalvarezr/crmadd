@@ -14,6 +14,7 @@ import { CompactStatCard } from "../components/CompactStatCard";
 import { globalSnack } from "../components/GlobalSnackbar";
 import { EmptyState } from "../components/EmptyState";
 import { ListToolbar } from "../components/ListToolbar";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [{ title: "Cotizaciones | CRM Agencia" }];
@@ -174,7 +175,7 @@ export default function Cotizaciones() {
         <Box sx={{ flex: { xs: "50%", sm: "25%" }, minWidth: 0 }}><CompactStatCard title="Total $" value={Number(items.reduce((a: number, b: any) => a + Number(b.total || 0), 0)).toFixed(0)} subtitle="Monto" color="warning" /></Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: { xs: 1, sm: 1.5 } }}>{error}</Alert>}
+      {error && <ErrorState title="No se pudieron cargar las cotizaciones" message={error} />}
 
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", p: { xs: 2, sm: 3 } }}><CircularProgress size={28} /></Box>

@@ -9,6 +9,8 @@ import {
 import { FiMail, FiEdit2, FiTrash2 } from "react-icons/fi";
 import { subagentesService as equipoService } from '../services/supabase';
 import { ListToolbar } from '../components/ListToolbar';
+import { globalSnack } from '../components/GlobalSnackbar';
+import { ErrorState } from "../components/ui";
 
 export default function Equipo() {
   const [miembros, setMiembros] = useState<any[]>([]);
@@ -79,7 +81,8 @@ export default function Equipo() {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await equipoService.delete(id);
+      await equipoService.delete(Number(deleteTarget.id));
+      loadEquipo();
       globalSnack.show("Miembro eliminado", "success");
     } catch (err: any) {
       globalSnack.show(err.message || "Error al eliminar", "error");
@@ -108,7 +111,7 @@ export default function Equipo() {
       </Box>
 
       <Grid container spacing={{ xs: 1, sm: 1.5 }}>
-        {error && <Grid item xs={12}><Alert severity="error">{error}</Alert></Grid>}
+        {error && <Grid item xs={12}><ErrorState title="No se pudieron cargar el equipo" message={error} /></Grid>}
         {miembros.map((miembro) => (
           <Grid item xs={6} sm={6} md={4} key={miembro.id}>
             <Card sx={{ borderRadius: 2, transition: "0.2s", '&:hover': { boxShadow: 3, transform: 'translateY(-2px)' } }}>

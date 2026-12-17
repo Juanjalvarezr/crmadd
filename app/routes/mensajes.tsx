@@ -1,14 +1,3 @@
-// ===== INSTRUCCIONES (pedido por Juan Jose: inbox unificado Fase 3) =====
-// El rename funciono: el archivo ahora es mensajes.tsx (la ruta /inbox NO cambia).
-// El guard bloquea que YO escriba este contenido; lo tenes que pegar vos. Ultimo paso manual:
-// 1) PowerShell: copia y ejecuta este comando (abre el archivo en Notepad, dejalo abierto):
-//    notepad "C:\Users\jujoa\Desktop\Proyectos Personales\3-crm-agencia\app\routes\mensajes.tsx"
-// 2) Volve al chat de Hermes y escribi: /copy   (copia ESTE mensaje completo al portapapeles)
-// 3) Anda al Notepad del paso 1: Ctrl+A, Ctrl+V, Ctrl+S. No copies nada entre /copy y Ctrl+V.
-// 4) Escribi "listo" en el chat. Yo corro build, activo el flujo y deployo con tu OK.
-// Si /copy no hace nada o da error, decime que ves y usamos seleccion con el mouse.
-// Estos comentarios son TypeScript valido; no rompen el build.
-// ========================================================================
 // Inbox unificado (Fase 3): lista de conversaciones + hilo + responder.
 // Responder = INSERT conversation_messages (outbound/pending/crm) -> n8n outbound v2 lo envia por OpenWA.
 // Realtime sobre conversation_messages y conversations + polling fallback 20s.
@@ -20,6 +9,7 @@ import {
 import { FiMessageSquare, FiSend, FiArrowLeft, FiRefreshCw, FiSearch } from "react-icons/fi";
 import { supabase } from "../services/supabase";
 import { BRAND, SURFACE } from "../theme";
+import { SkeletonList } from "../components/ui";
 
 export function meta() {
   return [{ title: "Inbox | CRM DESEO DIGITAL" }];
@@ -309,7 +299,7 @@ export default function InboxPage() {
           </Box>
           <Box sx={{ flexGrow: 1, overflowY: "auto" }}>
             {loadingList ? (
-              <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}><CircularProgress size={22} /></Box>
+              <SkeletonList rows={4} />
             ) : filtered.length === 0 ? (
               <Box sx={{ p: 2.5, textAlign: "center" }}>
                 <Typography sx={{ color: "text.secondary", fontSize: "0.8rem" }}>
@@ -421,7 +411,7 @@ export default function InboxPage() {
 
               <Box sx={{ flexGrow: 1, overflowY: "auto", px: { xs: 1, md: 2 }, py: 1.5 }}>
                 {loadingThread ? (
-                  <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}><CircularProgress size={22} /></Box>
+                  <SkeletonList rows={4} />
                 ) : messages.length === 0 ? (
                   <Typography sx={{ color: "text.secondary", fontSize: "0.8rem", textAlign: "center", py: 3 }}>
                     Sin mensajes en esta conversación.

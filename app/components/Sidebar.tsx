@@ -12,27 +12,45 @@ import { getCurrentRol, isSensitive, type Rol } from "../utils/rbac";
 
 const DRAWER_WIDTH = 260;
 
-const menuItems = [
-  { label: "Inicio", icon: FiHome, path: "/dashboard", notifications: 0, color: BRAND.primary },
-  { label: "Inbox", icon: FiMessageSquare, path: "/inbox", notifications: 0, color: BRAND.info },
-  { label: "Clientes", icon: FiUsers, path: "/clientes", notifications: 0, color: BRAND.success },
-  { label: "Prospectos", icon: FiUsers, path: "/prospectos", notifications: 0, color: BRAND.purple },
-  { label: "Equipo (Subagentes)", icon: FiUsers, path: "/equipo", notifications: 0, color: BRAND.blue },
-  { label: "Servicios ★", icon: FiPackage, path: "/servicios", notifications: 0, color: BRAND.warning },
-  { label: "Proyectos", icon: FiPackage, path: "/proyectos", notifications: 0, color: BRAND.blue },
-  { label: "Oportunidades", icon: FiTrendingUp, path: "/ventas", notifications: 0, color: BRAND.purple },
-  { label: "Cotizaciones", icon: FiFileText, path: "/cotizaciones", notifications: 0, color: "#009688" },
-  { label: "Kanban", icon: FiTrendingUp, path: "/kanban", notifications: 0, color: "#607d8b" },
-  { label: "Tareas", icon: FiCheckSquare, path: "/tareas", notifications: 0, color: BRAND.error },
-  { label: "Facturación", icon: FiFileText, path: "/facturacion", notifications: 0, color: "#009688" },
-  { label: "Contratos", icon: FiFileText, path: "/contratos", notifications: 0, color: "#795548" },
-  { label: "Documentos", icon: FiFileText, path: "/documentos", notifications: 0, color: BRAND.warning },
-  { label: "Email Marketing 📧", icon: FiActivity, path: "/email-marketing", notifications: 0, color: BRAND.secondary },
-  { label: "Chatbot 💬", icon: FiBell, path: "/chatbot", notifications: 0, color: "#00c853" },
-  { label: "Calendario", icon: FiCalendar, path: "/calendario", notifications: 0, color: BRAND.warning },
-  { label: "Reportes", icon: FiBarChart, path: "/reportes", notifications: 0, color: "#607d8b" },
-  { label: "Configuración", icon: FiSettings, path: "/configuracion", notifications: 0, color: "#9e9e9e" },
+type MenuItem = { label: string; icon: any; path: string; notifications: number; color: string };
+
+const menuSections: { label: string; items: MenuItem[] }[] = [
+  { label: "Principal", items: [
+    { label: "Inicio", icon: FiHome, path: "/dashboard", notifications: 0, color: BRAND.primary },
+    { label: "Inbox", icon: FiMessageSquare, path: "/inbox", notifications: 0, color: BRAND.info },
+  ]},
+  { label: "Clientes", items: [
+    { label: "Clientes", icon: FiUsers, path: "/clientes", notifications: 0, color: BRAND.success },
+    { label: "Prospectos", icon: FiUsers, path: "/prospectos", notifications: 0, color: BRAND.purple },
+  ]},
+  { label: "Comercial", items: [
+    { label: "Servicios", icon: FiPackage, path: "/servicios", notifications: 0, color: BRAND.warning },
+    { label: "Proyectos", icon: FiPackage, path: "/proyectos", notifications: 0, color: BRAND.blue },
+    { label: "Oportunidades", icon: FiTrendingUp, path: "/ventas", notifications: 0, color: BRAND.purple },
+    { label: "Cotizaciones", icon: FiFileText, path: "/cotizaciones", notifications: 0, color: "#009688" },
+  ]},
+  { label: "Operación", items: [
+    { label: "Kanban", icon: FiTrendingUp, path: "/kanban", notifications: 0, color: "#607d8b" },
+    { label: "Tareas", icon: FiCheckSquare, path: "/tareas", notifications: 0, color: BRAND.error },
+    { label: "Facturación", icon: FiFileText, path: "/facturacion", notifications: 0, color: "#009688" },
+    { label: "Contratos", icon: FiFileText, path: "/contratos", notifications: 0, color: "#795548" },
+    { label: "Documentos", icon: FiFileText, path: "/documentos", notifications: 0, color: BRAND.warning },
+    { label: "Calendario", icon: FiCalendar, path: "/calendario", notifications: 0, color: BRAND.warning },
+  ]},
+  { label: "Marketing", items: [
+    { label: "Email Marketing", icon: FiActivity, path: "/email-marketing", notifications: 0, color: BRAND.secondary },
+    { label: "Chatbot", icon: FiBell, path: "/chatbot", notifications: 0, color: "#00c853" },
+  ]},
+  { label: "Analítica", items: [
+    { label: "Reportes", icon: FiBarChart, path: "/reportes", notifications: 0, color: "#607d8b" },
+  ]},
+  { label: "Administración", items: [
+    { label: "Equipo", icon: FiUsers, path: "/equipo", notifications: 0, color: BRAND.blue },
+    { label: "Configuración", icon: FiSettings, path: "/configuracion", notifications: 0, color: "#9e9e9e" },
+  ]},
 ];
+
+const menuItems = menuSections.flatMap((section) => section.items);
 
 const quickActions = [
   { label: "Exportar Datos", icon: FiDownload, action: "export", color: BRAND.blue },
@@ -64,10 +82,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     getCurrentRol().then((r) => { if (mounted) setRol(r); }).catch(() => {});
     return () => { mounted = false; };
   }, []);
-
-  const visibleMenuItems = menuItems.filter(
-    (item) => !(rol === "viewer" && isSensitive(item.path))
-  );
 
   const getNotificationCount = (path: string) => {
     const item = menuItems.find(item => item.path === path);
@@ -250,7 +264,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       
       {/* Menú Principal */}
       <List sx={{ px: 1, flexGrow: 1, overflowY: 'auto', py: 0.5 }}>
-        {visibleMenuItems.map((item) => {
+        {menuSections.map((section) => {
+          const items = section.items.filter((item) => !(rol === "viewer" && isSensitive(item.path)));
+          if (items.length === 0) return null;
+          return (
+            <Box key={section.label} sx={{ mb: 1 }}>
+              {!isCollapsed && (
+                <Typography variant="caption" sx={{ fontWeight: 800, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: 1.2, fontSize: "0.66rem", px: 2, py: 0.75, display: "block" }}>
+                  {section.label}
+                </Typography>
+              )}
+              {items.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
           const notificationCount = getNotificationCount(item.path);
@@ -350,7 +374,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </ListItem>
           );
-        })}
+      })}
+    </Box>
+  );
+})}
 
         <Divider sx={{ my: 2, borderColor: "rgba(255, 255, 255, 0.05)" }} />
         

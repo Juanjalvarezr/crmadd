@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, IconButton, Typography, Box, Chip, Stack,
-  Divider, Avatar, Button, Tooltip,
+  Divider, Avatar, Button, Tooltip, TextField, MenuItem, Select, InputLabel, FormControl,
 } from '@mui/material';
-import { FiX, FiClock, FiAlertCircle, FiCheckCircle, FiSend } from 'react-icons/fi';
-import { supabase } from '../services/supabase';
+import { FiX, FiClock, FiAlertCircle, FiCheckCircle, FiSend, FiPlus } from 'react-icons/fi';
+import { supabase, interaccionesService } from '../services/supabase';
 import { BRAND } from '../theme';
 
 interface Props {
@@ -53,11 +53,61 @@ function recomendaciones(cliente: any, interacciones: Interaccion[]): string[] {
   return out.slice(0, 4);
 }
 
+const TIPOS_INTERACCION = ['Nota', 'WhatsApp', 'Email', 'Llamada', 'Cita'];
+
 export default function HistorialCliente({ open, onClose, cliente }: Props) {
   const [items, setItems] = useState<Interaccion[]>([]);
   const [mensajes, setMensajes] = useState<any[]>([]);
   const [respondio, setRespondio] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [tipo, setTipo] = useState('Nota');
+  const [contenido, setContenido] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [usuario, setUsuario] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    supabase.auth.getUser().then(({ data }) => {
+      setUsuario(data.user?.email || data.user?.user_metadata?.nombre || 'Usuario');
+    }).catch(() => setUsuario('Usuario'));
+  }, [open]);
+
+  const cargarInteracciones = async () => {
+    if (!cliente?.id) return;
+    const { data, error } = await supabase
+      .from('interacciones')
+      .select('*')
+      .eq('cliente_id', cliente.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) { console.error('[historial]', error); return; }
+    setItems((data || []) as Interaccion[]);
+  };
+
+  const registrarInteraccion = async () => {
+    const texto = contenido.trim();
+    if (!texto || !cliente?.id) return;
+    setGuardando(true);
+    try {
+      await interaccionesService.create({
+        cliente_id: cliente.id,
+        tipo: tipo as any,
+        asunto: `${tipo} registrada`,
+        contenido: texto,
+        usuario: usuario || 'Usuario',
+      } as any);
+      await supabase
+        .from('clientes')
+        .update({ ultima_interaccion: new Date().toISOString() })
+        .eq('id', cliente.id);
+      setContenido('');
+      await cargarInteracciones();
+    } catch (e) {
+      console.error('[registrar interaccion]', e);
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   useEffect(() => {
     if (!open || !cliente?.id) return;
@@ -126,6 +176,36 @@ export default function HistorialCliente({ open, onClose, cliente }: Props) {
             <Chip size="small" label={`Etapa: ${cliente?.etapa || 'Nuevo'}`} sx={{ bgcolor: 'rgba(233,30,99,0.12)', color: BRAND.secondary, fontWeight: 700 }} />
             <Chip size="small" variant="outlined" label={`${items.length} gestiones`} />
             {respondio && <Chip size="small" label="Respondió" sx={{ bgcolor: 'rgba(76,175,80,0.15)', color: '#4caf50', fontWeight: 700 }} />}
+          </Box>
+
+          {/* Registrar actividad */}
+          <Box sx={{ p: 1, borderRadius: 2, border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+            <Box sx={{ display: 'flex', gap: 0.75 }}>
+              <FormControl size="small" sx={{ minWidth: 110 }}>
+                <InputLabel>Tipo</InputLabel>
+                <Select value={tipo} label="Tipo" onChange={(e) => setTipo(e.target.value)}>
+                  {TIPOS_INTERACCION.map((t) => <MenuItem key={t} value={t}>{t}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Box>
+            <TextField
+              size="small"
+              multiline
+              minRows={2}
+              placeholder="¿Qué pasó? Ej: llamé y quedó en revisar la propuesta"
+              value={contenido}
+              onChange={(e) => setContenido(e.target.value)}
+            />
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<FiPlus size={14} />}
+              disabled={guardando || !contenido.trim()}
+              onClick={registrarInteraccion}
+              sx={{ alignSelf: 'flex-end' }}
+            >
+              {guardando ? 'Guardando…' : 'Registrar'}
+            </Button>
           </Box>
 
           {recs.length > 0 && (

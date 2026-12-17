@@ -1,6 +1,6 @@
 import { useEffect, useState, Fragment } from "react";
-import { useNavigate } from "react-router";
-import { AppBar, Toolbar, Typography, Avatar, Box, IconButton, Menu, MenuItem, Badge, Chip, List, ListItem, ListItemIcon, ListItemText, Button } from "@mui/material";
+import { useNavigate, useLocation } from "react-router";
+import { AppBar, Toolbar, Typography, Avatar, Box, IconButton, Menu, MenuItem, Badge, Chip, List, ListItem, ListItemIcon, ListItemText, Button , Breadcrumbs} from "@mui/material";
 import { FiLogOut, FiSettings, FiBell, FiUser, FiMenu, FiAlertCircle, FiTrendingUp, FiInfo, FiSun, FiMoon, FiSearch, FiEye, FiEyeOff } from "react-icons/fi";
 import { BRAND } from "../theme";
 import { useCRMStore } from "../store/useCRMStore";
@@ -70,8 +70,12 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, themeMode = "dark",
     }
   };
 
-  const { notifications, markAsRead, clearNotifications } = useCRMStore();
+  const { notifications, markAsRead, clearNotifications, fetchNotifications } = useCRMStore();
   const unreadCount = notifications.filter(n => !n.read).length;
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
 
   const getNotifIcon = (type: string) => {
     switch (type) {
@@ -120,7 +124,32 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, themeMode = "dark",
     }
   };
 
-  const isDark = themeMode === "dark";
+    const location = useLocation();
+  const path = location.pathname;
+  const PAGE_LABELS: Record<string, string> = {
+    "/dashboard": "Inicio",
+    "/clientes": "Clientes",
+    "/prospectos": "Prospectos",
+    "/servicios": "Servicios",
+    "/ventas": "Oportunidades",
+    "/tareas": "Tareas",
+    "/proyectos": "Proyectos",
+    "/email-marketing": "Email Marketing",
+    "/calendario": "Calendario",
+    "/reportes": "Reportes",
+    "/configuracion": "Configuración",
+    "/equipo": "Equipo",
+    "/facturacion": "Facturación",
+    "/cotizaciones": "Cotizaciones",
+    "/contratos": "Contratos",
+    "/documentos": "Documentos",
+    "/kanban": "Kanban",
+    "/chatbot": "Chatbot",
+    "/inbox": "Inbox",
+  };
+  const pageLabel = PAGE_LABELS[path] || (path.startsWith("/public/proyecto/") ? "Proyecto público" : "CRM");
+
+const isDark = themeMode === "dark";
 
   return (
     <AppBar position="sticky" sx={{ zIndex: 1200, background: (theme) => theme.palette.mode === 'dark' ? "rgba(13, 14, 21, 0.85)" : `linear-gradient(90deg, ${BRAND.secondary} 0%, ${BRAND.purple} 100%)`, backdropFilter: "blur(10px)", boxShadow: 'none', borderBottom: "1px solid", borderColor: "divider" }}>
@@ -151,6 +180,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, themeMode = "dark",
           >
             DESEO DIGITAL
           </Typography>
+
+          <Breadcrumbs sx={{ fontSize: "0.68rem", color: "rgba(255,255,255,0.7)", "& .MuiBreadcrumbs-separator": { color: "rgba(255,255,255,0.4)" }, display: { xs: "none", sm: "block" }, mt: 0.25 }}>
+            <Typography component="span" sx={{ fontSize: "0.68rem" }}>CRM</Typography>
+            <Typography component="span" sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#fff" }}>{pageLabel}</Typography>
+          </Breadcrumbs>
           <Chip
             label="320 369 8476"
             size="small"

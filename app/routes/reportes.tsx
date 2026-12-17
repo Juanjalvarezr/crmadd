@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { format, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns";
 import { tareasService, clientesService, oportunidadesService, proyectosService, facturasService } from "../services/supabase";
+import { ErrorState, SkeletonList } from "../components/ui";
 
 
 // Tipos para reportes
@@ -490,16 +491,10 @@ export default function Reportes() {
         </Grid>
       </Paper>
 
-      {loading && (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {loading && <SkeletonList rows={6} />}
 
       {!loading && error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
+        <ErrorState title="No se pudieron cargar los reportes" message={error} />
       )}
 
       {!loading && !error && (

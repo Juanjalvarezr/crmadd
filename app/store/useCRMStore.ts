@@ -1,5 +1,16 @@
 import { create } from 'zustand';
-import { clientesService, proyectosService, oportunidadesService, tareasService, facturasService, contratosService } from '../services/supabase';
+import { supabase } from '../services/supabase';
+import {
+  clientesService,
+  proyectosService,
+  oportunidadesService,
+  tareasService,
+  facturasService,
+  contratosService,
+  transaccionesService,
+  briefsService,
+  sopsService,
+} from '../services/supabase';
 
 interface Notification {
   id: string;
@@ -9,6 +20,19 @@ interface Notification {
   time: string;
   read: boolean;
 }
+
+const TIPOS_NOTIF: Notification['type'][] = ['success', 'info', 'warning', 'error'];
+
+const mapNotifRow = (n: any): Notification => ({
+  id: String(n.id),
+  type: TIPOS_NOTIF.includes(n.tipo) ? n.tipo : 'info',
+  title: n.titulo || '',
+  message: n.mensaje || '',
+  time: n.created_at
+    ? new Date(n.created_at).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : 'Ahora',
+  read: !!n.leida,
+});
 
 interface CRMState {
   clientes: any[];
@@ -21,6 +45,7 @@ interface CRMState {
   briefs: any[];
   sops: any[];
   notifications: Notification[];
+  fetchNotifications: () => Promise<void>;
   stats: {
     totalIngresos: number;
     clientesActivos: number;
@@ -43,15 +68,16 @@ interface CRMState {
   fetchBriefs: () => Promise<void>;
   fetchSops: () => Promise<void>;
   updateStats: () => void;
-  addCliente: (cliente: any) => void;
-  updateCliente: (id: number, data: any) => void;
+  setProyectos: (proyectos: any[]) => void;
+  addCliente: (cliente: any) => Promise<void>;
+  updateCliente: (id: number, data: any) => Promise<void>;
   addNotification: (notif: Omit<Notification, 'id' | 'read' | 'time'>) => void;
   markAsRead: (id: string) => void;
   clearNotifications: () => void;
   checkBloqueoOperativo: (proyecto: any) => boolean;
-  addBrief: (brief: any) => void;
-  addSop: (sop: any) => void;
-  updateTarea: (id: number, data: any) => void;
+  addBrief: (brief: any) => Promise<void>;
+  addSop: (sop: any) => Promise<void>;
+  updateTarea: (id: number, data: any) => Promise<void>;
 }
 
 export const useCRMStore = create<CRMState>((set, get) => ({
@@ -64,16 +90,7 @@ export const useCRMStore = create<CRMState>((set, get) => ({
   contratos: [],
   briefs: [],
   sops: [],
-  notifications: [
-    {
-      id: '1',
-      type: 'info',
-      title: 'Bienvenido',
-      message: 'DESEO DIGITAL está listo para hoy.',
-      time: 'Ahora',
-      read: false,
-    },
-  ],
+  notifications: [],
   stats: {
     totalIngresos: 0,
     clientesActivos: 0,
@@ -137,13 +154,7 @@ export const useCRMStore = create<CRMState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const clientes = await clientesService.getAll();
-      const list = clientes || [];
-      const base = list.find((c: any) => c.email === 'juanjosealvarez@gmail.com');
-      if (!base) {
-        const seeded = await clientesService.create({ nombre: 'Juan Jose Alvarez', email: 'juanjosealvarez@gmail.com', telefono: '320 369 8476', empresa: 'DESEO DIGITAL', nicho: 'Tecnología', estado: 'Activo' } as any);
-        if (seeded) list.push(seeded);
-      }
-      set({ clientes: list, isLoading: false });
+      set({ clientes: clientes || [], isLoading: false });
     } catch (err: any) { set({ error: err.message, isLoading: false }); }
   },
 
@@ -179,7 +190,11 @@ export const useCRMStore = create<CRMState>((set, get) => ({
   },
 
   fetchTransacciones: async () => {
-    set({ isLoading: false, transacciones: [] });
+    set({ isLoading: true, error: null });
+    try {
+      const transacciones = await transaccionesService.getAll();
+      set({ transacciones, isLoading: false });
+    } catch (err: any) { set({ error: err.message, isLoading: false }); }
   },
 
   fetchContratos: async () => {
@@ -192,7 +207,7 @@ export const useCRMStore = create<CRMState>((set, get) => ({
   fetchBriefs: async () => {
     set({ isLoading: true, error: null });
     try {
-      const briefs = await (await import('../services/supabase')).briefsService.getAll();
+      const briefs = await briefsService.getAll();
       set({ briefs, isLoading: false });
     } catch (err: any) { set({ error: err.message, isLoading: false }); }
   },
@@ -200,7 +215,7 @@ export const useCRMStore = create<CRMState>((set, get) => ({
   fetchSops: async () => {
     set({ isLoading: true, error: null });
     try {
-      const sops = await (await import('../services/supabase')).sopsService.getAll();
+      const sops = await sopsService.getAll();
       set({ sops, isLoading: false });
     } catch (err: any) { set({ error: err.message, isLoading: false }); }
   },
@@ -218,25 +233,77 @@ export const useCRMStore = create<CRMState>((set, get) => ({
     set({ stats: { totalIngresos, clientesActivos, tasaConversion, proyectosActivos } });
   },
 
-  addCliente: (cliente) => set((state) => ({ clientes: [cliente, ...state.clientes] })),
-  updateCliente: (id, data) => set((state) => ({
-    clientes: state.clientes.map(c => c.id === id ? { ...c, ...data } : c)
-  })),
-  addNotification: (notif) => set((state) => ({
-    notifications: [
-      {
-        ...notif,
-        id: Math.random().toString(36).substr(2, 9),
-        read: false,
-        time: 'Ahora',
-      },
-      ...state.notifications,
-    ],
-  })),
-  markAsRead: (id) => set((state) => ({
-    notifications: state.notifications.map(n => n.id === id ? { ...n, read: true } : n),
-  })),
-  clearNotifications: () => set({ notifications: [] }),
+  addCliente: async (cliente) => {
+    const created = await clientesService.create(cliente);
+    if (created) set((state) => ({ clientes: [created, ...state.clientes] }));
+  },
+  updateCliente: async (id, data) => {
+    const updated = await clientesService.update(id, data);
+    set((state) => ({
+      clientes: state.clientes.map(c => c.id === id ? { ...c, ...updated } : c)
+    }));
+  },
+  fetchNotifications: async () => {
+    try {
+      const { data, error } = await supabase
+        .from('notificaciones')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) { console.error('[notificaciones]', error); return; }
+      set({ notifications: (data || []).map(mapNotifRow) });
+    } catch (e) {
+      console.error('[notificaciones]', e);
+    }
+  },
+  addNotification: (notif) => {
+    const local: Notification = {
+      ...notif,
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      read: false,
+      time: 'Ahora',
+    };
+    set((state) => ({ notifications: [local, ...state.notifications] }));
+    // Persistir en Supabase; si falla (offline/RLS) queda solo local
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('notificaciones')
+          .insert({ titulo: notif.title, mensaje: notif.message, tipo: notif.type, leida: false })
+          .select()
+          .single();
+        if (error || !data) return;
+        set((state) => ({
+          notifications: state.notifications.map((n) => (n.id === local.id ? mapNotifRow(data) : n)),
+        }));
+      } catch { /* offline: queda local */ }
+    })();
+  },
+  markAsRead: (id) => {
+    set((state) => ({
+      notifications: state.notifications.map(n => n.id === id ? { ...n, read: true } : n),
+    }));
+    if (!String(id).startsWith('local-')) {
+      (async () => {
+        try {
+          const { error } = await supabase.from('notificaciones').update({ leida: true }).eq('id', id);
+          if (error) console.error('[notificaciones]', error);
+        } catch { /* offline */ }
+      })();
+    }
+  },
+  // "Limpiar" = marcar todas como leídas (no borra historial)
+  clearNotifications: () => {
+    set((state) => ({
+      notifications: state.notifications.map(n => ({ ...n, read: true })),
+    }));
+    (async () => {
+      try {
+        const { error } = await supabase.from('notificaciones').update({ leida: true }).eq('leida', false);
+        if (error) console.error('[notificaciones]', error);
+      } catch { /* offline */ }
+    })();
+  },
   checkBloqueoOperativo: (proyecto) => {
     const state = get();
     if (!proyecto || proyecto.etapa === 'Cerrada' || proyecto.estado === 'Cerrado') return false;
@@ -255,9 +322,18 @@ export const useCRMStore = create<CRMState>((set, get) => ({
     set({ bloqueoOperativoActivo: false });
     return false;
   },
-  addBrief: (brief) => set((state) => ({ briefs: [brief, ...state.briefs] })),
-  addSop: (sop) => set((state) => ({ sops: [sop, ...state.sops] })),
-  updateTarea: (id: number, data: any) => set((state) => ({
-    tareas: state.tareas.map(t => t.id === id ? { ...t, ...data } : t)
-  })),
+  addBrief: async (brief) => {
+    const created = await briefsService.create(brief);
+    if (created) set((state) => ({ briefs: [created, ...state.briefs] }));
+  },
+  addSop: async (sop) => {
+    const created = await sopsService.create(sop);
+    if (created) set((state) => ({ sops: [created, ...state.sops] }));
+  },
+  updateTarea: async (id, data) => {
+    const updated = await tareasService.update(id, data);
+    set((state) => ({
+      tareas: state.tareas.map(t => t.id === id ? { ...t, ...(updated || data) } : t)
+    }));
+  },
 }));

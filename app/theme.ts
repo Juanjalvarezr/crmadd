@@ -172,6 +172,7 @@ const base: ThemeOptions = {
         root: { minHeight: 36 },
       },
     },
+    MuiSkeleton: { styleOverrides: { root: { borderRadius: 10 } } },
   },
 };
 
@@ -225,6 +226,16 @@ export const SEMANTIC = {
   ...SURFACE,
   ...STATUS,
 } as const;
+
+export const RADII = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
+export const MOTION = {
+  fast: "120ms",
+  base: "180ms",
+  slow: "260ms",
+  ease: "cubic-bezier(0.4, 0, 0.2, 1)",
+  spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+} as const;
+export const ZINDEX = { header: 1200, drawer: 1500, modal: 1300, snackbar: 1400, tooltip: 1600 } as const;
 
 export type BrandColor = keyof typeof BRAND;
 export type StatusColor = keyof typeof STATUS;

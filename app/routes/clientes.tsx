@@ -271,7 +271,31 @@ export default function Clientes() {
       setSnackbar({ open: true, message: "Teléfono debe tener al menos 7 dígitos", severity: "error" });
       return;
     }
-    
+
+    // Detección de duplicados al crear (no aplica al editar)
+    if (!editingClient) {
+      const emailNorm = formData.email.trim().toLowerCase();
+      // Normaliza a los últimos 10 dígitos para ignorar indicativos (+57, 57, etc.)
+      const normTel10 = (t?: string) => {
+        const d = String(t || '').replace(/\D/g, '');
+        return d.length > 10 ? d.slice(-10) : d;
+      };
+      const telNorm = normTel10(formData.telefono);
+      const duplicado = (clientes || []).find((c: any) => {
+        const mismoEmail = emailNorm && String(c.email || '').trim().toLowerCase() === emailNorm;
+        const mismoTel = telNorm.length >= 7 && normTel10(c.telefono) === telNorm;
+        return mismoEmail || mismoTel;
+      });
+      if (duplicado) {
+        setSnackbar({
+          open: true,
+          message: `Ya existe un cliente con ese email o teléfono: ${duplicado.nombre}. Edítalo en lugar de crear uno nuevo.`,
+          severity: "warning",
+        });
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       // Sanitizar inputs

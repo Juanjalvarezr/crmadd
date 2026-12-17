@@ -97,7 +97,7 @@ export default function Kanban() {
       const current = (tareas || []).find((t: any) => t.id === tareaId);
       if (!current) return;
       
-      useCRMStore.getState().updateTarea(tareaId, { estado: nuevoEstado });
+      await useCRMStore.getState().updateTarea(tareaId, { estado: nuevoEstado });
 
       await crmEventsService.create("tarea_guardada", {
         tarea_id: tareaId,

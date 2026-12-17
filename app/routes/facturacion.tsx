@@ -15,6 +15,7 @@ import { globalSnack } from "../components/GlobalSnackbar";
 import { EmptyState } from "../components/EmptyState";
 import { ListToolbar } from "../components/ListToolbar";
 import { CompactStatCard } from "../components/CompactStatCard";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [{ title: "Facturación | CRM Agencia" }];
@@ -265,7 +266,7 @@ export default function Facturacion() {
         </Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: { xs: 1, sm: 1.5 } }}>{error}</Alert>}
+      {error && <ErrorState title="No se pudieron cargar las facturas" message={error} />}
 
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", p: { xs: 2, sm: 3 } }}><CircularProgress size={28} /></Box>

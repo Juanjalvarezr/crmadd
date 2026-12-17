@@ -12,6 +12,8 @@ import {
 import { serviciosService } from "../services/supabase";
 import { EmptyState } from "../components/EmptyState";
 import { ListToolbar } from "../components/ListToolbar";
+import { globalSnack } from "../components/GlobalSnackbar";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [
@@ -153,7 +155,7 @@ export default function Servicios() {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await serviciosService.delete(id);
+      await serviciosService.delete(Number(deleteTarget.id));
       globalSnack.show("Servicio eliminado", "success");
     } catch (err: any) {
       globalSnack.show(err.message || "Error al eliminar", "error");
@@ -179,7 +181,7 @@ export default function Servicios() {
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}><CircularProgress /></Box>
       ) : error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>
+        <ErrorState title="No se pudieron cargar los servicios" message={error} />
       ) : (
         <Grid container spacing={{ xs: 1, sm: 1.5 }}>
           {servicios.map((servicio) => (

@@ -31,6 +31,7 @@ import { EmptyState } from "../components/EmptyState";
 import { useLocation } from "react-router";
 import type { Oportunidad, Cliente } from "../types/crm";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { ErrorState } from "../components/ui";
 
 export function meta() {
   return [
@@ -472,7 +473,7 @@ export default function Ventas() {
           </Box>
         </Paper>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        {error && <ErrorState title="No se pudieron cargar las ventas" message={error} />}
 
         {loading ? (
           <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 2 }}>
