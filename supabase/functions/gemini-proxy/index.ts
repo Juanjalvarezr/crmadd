@@ -22,7 +22,7 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const { action, text, prompt, model = 'gemini-3.8-flash' } = body;
+    const { action, text, prompt, model = 'gemini-3.1-flash-lite' } = body;
 
     // 1. Acción de generar embeddings
     if (action === 'embedText') {

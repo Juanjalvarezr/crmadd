@@ -48,20 +48,29 @@ const fileToBase64 = async (file: File): Promise<string> => {
 const scanCardFromImage = async (file: File): Promise<ExtractedCard> => {
   const imageBase64 = await fileToBase64(file);
   const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-    body: { action: 'extractCard', imageBase64, mimeType: file.type || 'image/jpeg' },
-  });
-  if (error) throw new Error(error.message || 'Error llamando a la IA');
-  const d = (data?.data || data || {}) as Record<string, any>;
-  return {
-    nombre: d.nombre || undefined,
-    empresa: d.empresa || undefined,
-    telefono: d.telefono || d.whatsapp || undefined,
-    email: d.email || undefined,
-    direccion: d.direccion || undefined,
-    web: d.web || undefined,
-    redes: Array.isArray(d.redes) ? d.redes : [],
-    texto: d.texto || '',
-  };
+      body: {
+        action: 'extractCard',
+        imageBase64,
+        mimeType: file.type || 'image/jpeg',
+        model: 'gemini-3.1-flash-lite',
+      },
+    });
+    if (error) throw new Error(error.message || 'Error llamando a la IA');
+    const d = (data?.data || data || {}) as Record<string, any>;
+    const extracted = {
+      nombre: d.nombre || undefined,
+      empresa: d.empresa || undefined,
+      telefono: d.telefono || d.whatsapp || undefined,
+      email: d.email || undefined,
+      direccion: d.direccion || undefined,
+      web: d.web || undefined,
+      redes: Array.isArray(d.redes) ? d.redes : [],
+      texto: d.texto || '',
+    };
+    if (!extracted.nombre && !extracted.telefono && !extracted.email) {
+      throw new Error('No encontré nombre, teléfono o email. Aclara la tarjeta e intenta de nuevo.');
+    }
+    return extracted;
 };
 
 interface Props {
