@@ -8,7 +8,7 @@ const GlobalSearch = lazy(() => import("./components/GlobalSearch"));
 const FloatingAIAssistant = lazy(() =>
   import("./components/FloatingAIAssistant").then((m) => ({ default: m.FloatingAIAssistant }))
 );
-import { darkTheme, lightTheme } from "./theme";
+import { MOTION, ZINDEX, darkTheme, lightTheme } from "./theme";
 import GlobalSnackbar from "./components/GlobalSnackbar";
 import { safeSendEmail, crmPollingService } from "./services/crmPollingService";
 import { generarYGuardarDocumento } from "./services/docsHelper";
@@ -271,9 +271,31 @@ export default function Root() {
             }}
           >
           <Box
-            id="main-content"
-            key={location.pathname}
-            sx={{
+                      component="a"
+                      href="#main-content"
+                      sx={{
+                        position: "fixed",
+                        top: -100,
+                        left: 8,
+                        zIndex: ZINDEX.header + 2,
+                        px: 2,
+                        py: 1,
+                        bgcolor: "primary.main",
+                        color: "primary.contrastText",
+                        borderRadius: 1,
+                        fontWeight: 700,
+                        textDecoration: "none",
+                        transition: `top ${MOTION.fast} ${MOTION.ease}`,
+                        "&:focus": { top: 8 },
+                      }}
+                    >
+                      Saltar al contenido
+                    </Box>
+                    <Box
+                      id="main-content"
+                      key={location.pathname}
+                      tabIndex={-1}
+                      sx={{
               outline: "none",
               ...(reducedMotion
                 ? {}

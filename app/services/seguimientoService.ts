@@ -60,6 +60,7 @@ export async function programarSeguimientos(cliente: any, base?: Date) {
     mensaje: s.mensaje.replace('{nombre}', cliente.nombre || 'cliente'),
     programado_para: new Date(desde.getTime() + s.dias * 86400000).toISOString(),
     estado: 'pendiente',
+    propuesta_enviada: true,
   }));
 
   const { error } = await supabase.from('seguimientos').insert(rows);

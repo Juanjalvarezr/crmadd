@@ -4,3 +4,5 @@ export { CompactStatCard } from "../CompactStatCard";
 export { CompactTable } from "../CompactTable";
 export { SkeletonList } from "../SkeletonList";
 export { ErrorState } from "./ErrorState";
+export { PageHeader } from "./PageHeader";
+export { Pagination, TablePagination } from "./Pagination";

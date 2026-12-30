@@ -454,8 +454,95 @@ export default function ProspectosView() {
         </Alert>
       )}
 
-      {/* Tabla */}
-      <Paper elevation={0} sx={{ bgcolor: "background.paper", borderRadius: 2, overflow: "hidden", border: "1px solid rgba(0,0,0,0.06)" }}>
+      {isMobile ? (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          {getProspectosFiltrados().length === 0 ? (
+            <Paper sx={{ p: 3, textAlign: "center" }}>
+              <Typography color="text.secondary" gutterBottom>No hay prospectos para mostrar</Typography>
+              <Button variant="contained" size="small" startIcon={<FiPlus size={14} />} onClick={handleAddProspecto}>
+                + Crear primer prospecto
+              </Button>
+            </Paper>
+          ) : (
+            getProspectosFiltrados().map((p) => {
+              const pct = ESTADOS_PROGRESS[p.estado as keyof typeof ESTADOS_PROGRESS] || 0;
+              const color = getProgressColor(p.estado as EstadoProspecto);
+              return (
+                <Paper key={p.id} sx={{ p: 2, borderRadius: 2, border: "1px solid rgba(0,0,0,0.06)" }}>
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", minWidth: 0 }}>
+                      <Avatar sx={{ bgcolor: "rgba(233,30,99,0.1)", color: "#e91e63", width: 36, height: 36, fontSize: "0.9rem", fontWeight: 700 }}>
+                        {p.nombre?.charAt(0).toUpperCase() || "?"}
+                      </Avatar>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography fontWeight={700} fontSize="0.95rem" noWrap>{p.nombre}</Typography>
+                        <Typography fontSize="0.72rem" color="text.secondary" noWrap>{p.tipo_negocio || "Sin tipo"}</Typography>
+                      </Box>
+                    </Box>
+                    <Box sx={{ display: "flex", gap: 0.5, alignItems: "center", flexShrink: 0 }}>
+                      <Chip label={p.estado} size="small" sx={{ bgcolor: `${color}15`, color, fontWeight: 700, fontSize: "0.68rem", height: 22 }} />
+                      <Switch checked={!!p.listo_contactar} onChange={() => handleToggleListo(p)} size="small" color="success" />
+                    </Box>
+                  </Box>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 1.5, alignItems: "center" }}>
+                    {p.telefono && <Button href={`tel:${p.telefono}`} size="small" startIcon={<FiPhone size={14} />} sx={{ textTransform: "none", color: "text.secondary" }}>{p.telefono}</Button>}
+                    {p.email && <Button href={`mailto:${p.email}`} size="small" startIcon={<FiMail size={14} />} sx={{ textTransform: "none", color: "text.secondary" }}>Email</Button>}
+                    <Chip label={p.canal_preferido || "—"} size="small" variant="outlined" sx={{ fontSize: "0.7rem", height: 22 }} />
+                    {p.persona_contacto && <Chip label={p.persona_contacto} size="small" sx={{ bgcolor: "rgba(76,175,80,0.1)", color: "#4caf50", fontSize: "0.7rem", height: 22 }} />}
+                  </Box>
+                  <Box sx={{ mt: 1.5 }}>
+                    <LinearProgress variant="determinate" value={pct} sx={{ bgcolor: "rgba(0,0,0,0.06)", "& .MuiLinearProgress-bar": { bgcolor: color, borderRadius: 1 } }} />
+                    <Typography fontSize="0.68rem" color="text.secondary" sx={{ mt: 0.5, textAlign: "right" }}>{pct}%</Typography>
+                  </Box>
+                  <Box sx={{ display: "flex", gap: 0.5, mt: 1.5, flexWrap: "wrap" }}>
+                    {p.estado !== "Cliente" && p.estado !== "Perdido" && (
+                      <>
+                        <Tooltip title="Enviar propuesta">
+                          <IconButton size="small" onClick={() => navigate(`/proyectos?prospecto=${p.id}&action=new`)} sx={{ color: "#9c27b0" }}>
+                            <FiFileText size={18} />
+                          </IconButton>
+                        </Tooltip>
+                        {p.telefono && (
+                          <>
+                            <Tooltip title="Editar mensaje WhatsApp">
+                              <IconButton size="small" onClick={(e) => openWhatsappPreview(p, e)} sx={{ color: "#25d366" }}>
+                                <FiMessageSquare size={18} />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Marcar contactado">
+                              <IconButton size="small" onClick={() => handleMarcarContactado(p)} sx={{ color: "#e91e63" }}>
+                                <FiUser size={18} />
+                              </IconButton>
+                            </Tooltip>
+                          </>
+                        )}
+                      </>
+                    )}
+                    {p.email && (
+                      <Tooltip title="Enviar Email">
+                        <IconButton size="small" onClick={() => handleSendEmail(p)} sx={{ color: "#2196f3" }}>
+                          <FiMail size={18} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                    <Tooltip title="Editar">
+                      <IconButton size="small" onClick={() => handleEditProspecto(p)} sx={{ color: "#ff9800" }}>
+                        <FiEdit size={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Eliminar">
+                      <IconButton size="small" onClick={() => handleEliminarProspecto(p)} sx={{ color: "#f44336" }}>
+                        <FiTrash2 size={18} />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                </Paper>
+              );
+            })
+          )}
+        </Box>
+      ) : (
+        <Paper elevation={0} sx={{ bgcolor: "background.paper", borderRadius: 2, overflow: "hidden", border: "1px solid rgba(0,0,0,0.06)" }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -631,7 +718,8 @@ export default function ProspectosView() {
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
+        </Paper>
+      )}
 
       {/* Popover para editar mensaje WhatsApp */}
       <Popover
