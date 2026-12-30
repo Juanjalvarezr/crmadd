@@ -28,7 +28,9 @@ Sin siguiente acción no es "pendiente": es "a decidir".
 | 5 | Portfolio: casos/testimonios reales, WhatsApp, deploy/dominio | Juan/Asistente | Mejorable | Reemplazar demos y verificar enlace | site/src/data/site.ts |
 | 6 | Decidir flujo IA interno vGiw | Juan | Pendiente | No activar sin definir alcance; no es cliente-facing | workflow active=0 |
 | 7 | Validar/cancelar 3 seguimientos de Juan José | Asistente | Pendiente | ¿Prueba o cancelar? | seguimientos ids 12-14 |
-| 8 | Deploy del patch y verificación | Asistente | Hecho | Deploy + curl 200 | dpl_CMhQ5mSSzMiwhn5MYXUG2fB6Lz9w / crmadd.vercel.app |
+| 8 | Deploy Fase 1 (UI/accessibilidad) | Asistente | Hecho | Deploy + HTTP 200 | dpl_7Uq8c8F4nx7wqUPbHZmCJqg2YqPJ / crmadd.vercel.app |
+| 9 | Push de commit 9f26794 a GitHub | Asistente | Bloqueado | Push manual/token | remote HEAD 7f4484a |
+| 10 | QA rutas Fase 1 (sesión/375/1440/consola) | Asistente | Pendiente | Login OK; rutas autenticadas con captura | HTTP 200; login OK; UI autenticada no verificada |
 
 ## Mejorables
 - Un solo historial para entrante/saliente (CRM/n8n).
@@ -42,3 +44,10 @@ Sin siguiente acción no es "pendiente": es "a decidir".
 - D+1/D+7 vencidos y respuestas sin atender.
 - Duplicados/recordatorios repetidos.
 - Tareas "Hecho" sin evidencia.
+
+## Cierre de sesión 2026-12-30
+- **Deploy Fase 1:** OK — `dpl_7Uq8c8F4nx7wqUPbHZmCJqg2YqPJ` en `crmadd.vercel.app`; `/`, `/dashboard`, `/prospectos`, `/login` HTTP 200; login con formulario cargado.
+- **Commit local:** `9f26794`. **Push:** no confirmado (timeout; remote HEAD `7f4484a`).
+- **QA autenticado:** pendiente (requiere sesión/captura; no se tiparon contraseñas).
+- **Negocio pendiente:** números LEJP/remodelaencasa; validar/cancelar 3 seguimientos de Juan José; catálogo del asistente; sincronizar 25 envíos directos.
+- **Siguiente conversación:** 1) push/deploy si aplica; 2) QA autenticado; 3) decisiones de negocio. No mergear `fix/facturacion-dashboard-estable` blindado (221/433).
