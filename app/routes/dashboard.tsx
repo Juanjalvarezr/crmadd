@@ -283,7 +283,7 @@ export default function Dashboard() {
                       {kpiCard("Total", prospectos.length, "En pipeline", "#E91E63")}
                       {kpiCard("Manual", prospectos.filter((p) => (p.fuente || "manual") === "manual").length, "Hechos en el CRM", "#2196F3")}
                       {kpiCard("CSV", prospectos.filter((p) => p.fuente === "csv").length, "Importados del CSV", "#9C27B0")}
-                      {kpiCard("Contactados", prospectos.filter((p) => p.estado === "Contactado").length, "Ya respondieron", "#4CAF50")}
+                      {kpiCard("Enviados/Contactados", prospectos.filter((p) => ["Enviado", "Contactado"].includes(p.estado)).length, "Mensaje enviado o respuesta", "#4CAF50")}
                     </Box>
                     <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
                       {(["todo", "manual", "csv"] as const).map((f) => (
