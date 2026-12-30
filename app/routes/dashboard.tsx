@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { useCRMStore } from "../store/useCRMStore";
 import { globalSnack } from "../components/GlobalSnackbar";
 import { downloadCsv } from "../utils/exportCsv";
@@ -48,6 +48,7 @@ export default function Dashboard() {
   const { proyectos, clientes, facturas, tareas, oportunidades, fetchDashboardData } = useCRMStore();
   const [tab, setTab] = useState<Tab>("resumen");
   const [intro, setIntro] = useState(true);
+  const closeIntro = useCallback(() => setIntro(false), []);
   const [range, setRange] = useState<Range>("30d");
   const [ready, setReady] = useState(false);
 
@@ -144,7 +145,7 @@ export default function Dashboard() {
   };
 
   if (intro) {
-      return <IntroBloques onDone={() => setIntro(false)} />;
+      return <IntroBloques onDone={closeIntro} />;
     }
 
   const ranges: { key: Range; label: string }[] = [
