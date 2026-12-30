@@ -63,6 +63,7 @@ export type EstadoProspecto =
   | 'Nuevo'
   | 'Pendiente'
   | 'Contactado'
+  | 'Enviado'
   | 'En Revisión'
   | 'Propuesta'
   | 'Cotización'
@@ -75,7 +76,8 @@ export const ESTADOS_PROGRESS: Record<EstadoProspecto, number> = {
   Nuevo: 5,
   Pendiente: 15,
   Contactado: 25,
-  'En Revisión': 40,
+    Enviado: 30,
+    'En Revisión': 40,
   Propuesta: 55,
   Cotización: 70,
   Contratos: 85,
@@ -88,7 +90,8 @@ export const ESTADO_COLORS: Record<EstadoProspecto, 'success' | 'info' | 'warnin
   Nuevo: 'success',
   Pendiente: 'info',
   Contactado: 'primary',
-  'En Revisión': 'warning',
+    Enviado: 'info',
+    'En Revisión': 'warning',
   Propuesta: 'warning',
   Cotización: 'warning',
   Contratos: 'info',
