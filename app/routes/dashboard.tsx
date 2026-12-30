@@ -8,6 +8,7 @@ import {
 import { FiDownload, FiInfo } from "react-icons/fi";
 import PanelHoy from "../components/PanelHoy";
 import IntroBloques from "../components/IntroBloques";
+import { prospectingService } from "../services/prospectingService";
 
 const FacturacionChart = lazy(() =>
   import("../components/DashboardCharts").then((m) => ({ default: m.FacturacionChart }))
@@ -25,7 +26,7 @@ const chartFallback = (h: number) => (
   </Box>
 );
 
-type Tab = "resumen" | "ventas" | "proyectos" | "clientes" | "facturacion";
+type Tab = "resumen" | "ventas" | "proyectos" | "clientes" | "facturacion" | "prospectos";
 type Range = "7d" | "30d" | "90d" | "all";
 
 export function meta() {
@@ -57,9 +58,25 @@ export default function Dashboard() {
       if (!cancelled) setReady(true);
     })();
     return () => { cancelled = true; };
-  }, [fetchDashboardData]);
+      }, [fetchDashboardData]);
 
-  if (!ready) {
+      const [prospectos, setProspectos] = useState<any[]>([]);
+      const [fuenteFiltro, setFuenteFiltro] = useState<"todo" | "manual" | "csv">("todo");
+
+      useEffect(() => {
+        let cancelled = false;
+        (async () => {
+          try {
+            const data = await prospectingService.getAll();
+            if (!cancelled) setProspectos(data || []);
+          } catch {
+            if (!cancelled) setProspectos([]);
+          }
+        })();
+        return () => { cancelled = true; };
+      }, []);
+
+      if (!ready) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
         <CircularProgress size={50} sx={{ color: "#e91e63" }} />
@@ -150,7 +167,7 @@ export default function Dashboard() {
               {ranges.map((r) => (<ToggleButton key={r.key} value={r.key}>{r.label}</ToggleButton>))}
             </ToggleButtonGroup>
             <ToggleButtonGroup size="small" exclusive value={tab} onChange={(_, next) => next && setTab(next)}>
-              {(["resumen", "ventas", "proyectos", "clientes", "facturacion"] as Tab[]).map((t) => (<ToggleButton key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</ToggleButton>))}
+              {(["resumen", "ventas", "proyectos", "clientes", "facturacion", "prospectos"] as Tab[]).map((t) => (<ToggleButton key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</ToggleButton>))}
             </ToggleButtonGroup>
           </Box>
         </Box>
@@ -258,7 +275,44 @@ export default function Dashboard() {
             <Button variant="outlined" startIcon={<FiDownload size={16} />} onClick={() => handleExport("dashboard_facturacion.csv", ["id", "estado", "monto"], facturasF.map((f: any) => ({ id: f.id, estado: f.estado, monto: Number((f as any).total || (f as any).monto || 0) })))}>Exportar CSV</Button>
           </Box>
         )}
-      </Box>
-    </Box>
-  );
-}
+
+                {tab === "prospectos" && (
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+                      {kpiCard("Total", prospectos.length, "En pipeline", "#E91E63")}
+                      {kpiCard("Manual", prospectos.filter((p) => (p.fuente || "manual") === "manual").length, "Hechos en el CRM", "#2196F3")}
+                      {kpiCard("CSV", prospectos.filter((p) => p.fuente === "csv").length, "Importados del CSV", "#9C27B0")}
+                      {kpiCard("Contactados", prospectos.filter((p) => p.estado === "Contactado").length, "Ya respondieron", "#4CAF50")}
+                    </Box>
+                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                      {(["todo", "manual", "csv"] as const).map((f) => (
+                        <ToggleButton key={f} size="small" value={f} selected={fuenteFiltro === f} onClick={() => setFuenteFiltro(f)}>
+                          {f === "todo" ? "Todo" : f === "manual" ? "Manual" : "CSV"}
+                        </ToggleButton>
+                      ))}
+                    </Box>
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                      {prospectos
+                        .filter((p) => fuenteFiltro === "todo" || (p.fuente || "manual") === fuenteFiltro)
+                        .map((p) => (
+                          <Paper key={p.id} sx={{ p: 1.5, borderRadius: 1.5, border: "1px solid", borderColor: "divider", display: "flex", gap: 1.5, alignItems: "center", flexWrap: "wrap" }}>
+                            <Box sx={{ flex: "1 1 220px" }}>
+                              <Typography variant="body2" sx={{ fontWeight: 700 }}>{p.nombre}</Typography>
+                              <Typography variant="caption" sx={{ color: "text.secondary" }}>{p.telefono || "Sin teléfono"} · {p.estado || "Nuevo"}</Typography>
+                            </Box>
+                            <Typography variant="caption" sx={{ color: (p.fuente || "manual") === "csv" ? "#9C27B0" : "#2196F3" }}>
+                              {(p.fuente || "manual") === "csv" ? "CSV" : "Manual"}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                              {p.created_at ? new Date(p.created_at).toLocaleDateString("es-CO") : ""}
+                            </Typography>
+                          </Paper>
+                        ))}
+                      {prospectos.length === 0 && <Typography variant="body2" sx={{ color: "text.secondary" }}>No hay prospectos registrados.</Typography>}
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          );
+        }

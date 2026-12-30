@@ -25,7 +25,8 @@ export interface Prospecto {
   direccion?: string;
   ubicacion?: string;
   origen?: string;
-  fecha_extraccion?: string;
+    fuente?: "manual" | "csv";
+    fecha_extraccion?: string;
   estado: string;
   fecha_visita?: string;
   fecha_cita?: string;
