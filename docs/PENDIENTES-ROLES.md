@@ -21,7 +21,7 @@ Sin siguiente acción no es "pendiente": es "a decidir".
 ## Tareas actuales
 | # | Tarea | Rol | Estado | Siguiente acción | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Corregir números de LEJP y remodelaencasa | Juan/Asistente | Pendiente | Validar números y reenviar | respuesta OpenWA / error |
+| 1 | Corregir números de LEJP y remodelaencasa | Juan/Asistente | Pendiente | Datos: LEJP +57 86689187; A&S Ortiz/Remodelaciones +57 320 9178465; confirmar Remodela en Casa y reenviar | respuesta OpenWA / error |
 | 2 | Seguimiento 17 WPC + 8 fabricas | n8n | En curso | D+1/D+7; no duplicar | tabla seguimientos / ejecuciones |
 | 3 | Enrutar envíos por CRM/n8n y sincronizar los directos | Asistente | En curso | Próximos por CRM/n8n; sincronizar 25 directos si se quiere histórico completo | conversation_messages + crmSalientesFixedV2 |
 | 4 | Configurar catálogo en asistente | Asistente | Pendiente | 3 paquetes + 13 servicios para respuestas | prompt/knowledge base |
@@ -29,7 +29,7 @@ Sin siguiente acción no es "pendiente": es "a decidir".
 | 6 | Decidir flujo IA interno vGiw | Juan | Pendiente | No activar sin definir alcance; no es cliente-facing | workflow active=0 |
 | 7 | Validar/cancelar 3 seguimientos de Juan José | Asistente | Pendiente | ¿Prueba o cancelar? | seguimientos ids 12-14 |
 | 8 | Deploy Fase 1 (UI/accessibilidad) | Asistente | Hecho | Deploy + HTTP 200 | dpl_7Uq8c8F4nx7wqUPbHZmCJqg2YqPJ / crmadd.vercel.app |
-| 9 | Push de commit 9f26794 a GitHub | Asistente | Bloqueado | Push manual/token | remote HEAD 7f4484a |
+| 9 | Push de commits 9f26794/6df670f a GitHub | Asistente | Hecho | Push completado; remote chore == 6df670f | exit 0; remote `6df670f` |
 | 10 | QA rutas Fase 1 (sesión/375/1440/consola) | Asistente | Pendiente | Login OK; rutas autenticadas con captura | HTTP 200; login OK; UI autenticada no verificada |
 
 ## Mejorables
@@ -47,7 +47,7 @@ Sin siguiente acción no es "pendiente": es "a decidir".
 
 ## Cierre de sesión 2026-12-30
 - **Deploy Fase 1:** OK — `dpl_7Uq8c8F4nx7wqUPbHZmCJqg2YqPJ` en `crmadd.vercel.app`; `/`, `/dashboard`, `/prospectos`, `/login` HTTP 200; login con formulario cargado.
-- **Commit local:** `9f26794`. **Push:** no confirmado (timeout; remote HEAD `7f4484a`).
+- **Commits locales:** `9f26794` (código) y `6df670f` (cierre/docs). **Push:** OK; remote `chore` == `6df670f` (exit 0).
 - **QA autenticado:** pendiente (requiere sesión/captura; no se tiparon contraseñas).
 - **Negocio pendiente:** números LEJP/remodelaencasa; validar/cancelar 3 seguimientos de Juan José; catálogo del asistente; sincronizar 25 envíos directos.
 - **Siguiente conversación:** 1) push/deploy si aplica; 2) QA autenticado; 3) decisiones de negocio. No mergear `fix/facturacion-dashboard-estable` blindado (221/433).
